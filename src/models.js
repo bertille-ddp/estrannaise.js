@@ -84,14 +84,14 @@ export function fillCurve(func, xMin, xMax, nbSteps) {
  */
 export function PKFunctions(conversionFactor = 1.0) {
     return {
-        'EV im': (t, dose, steadystate=false, T=0.0) => { return e2Curve3C(t, conversionFactor * dose, ...PKParameters['EV im'], 0.0, 0.0, steadystate, T); },
-        'EEn im': (t, dose, steadystate=false, T=0.0) => { return e2Curve3C(t, conversionFactor * dose, ...PKParameters['EEn im'], 0.0, 0.0, steadystate, T); },
-        'EC im': (t, dose, steadystate=false, T=0.0) => { return e2Curve3C(t, conversionFactor * dose, ...PKParameters['EC im'], 0.0, 0.0, steadystate, T); },
-        'EUn im': (t, dose, steadystate=false, T=0.0) => { return e2Curve3C(t, conversionFactor * dose, ...PKParameters['EUn im'], 0.0, 0.0, steadystate, T); },
-        'EUn casubq': (t, dose, steadystate=false, T=0.0) => { return e2Curve3C(t, conversionFactor * dose, ...PKParameters['EUn casubq'], 0.0, 0.0, steadystate, T); },
-        'EB im': (t, dose, steadystate=false, T=0.0) => { return e2Curve3C(t, conversionFactor * dose, ...PKParameters['EB im'], 0.0, 0.0, steadystate, T); },
-        'patch tw': (t, dose, steadystate=false, T=0.0) => { return e2Patch3C(t, conversionFactor * dose, ...PKParameters['patch tw'], 3.5, steadystate, T); },
-        'patch ow': (t, dose, steadystate=false, T=0.0) => { return e2Patch3C(t, conversionFactor * dose, ...PKParameters['patch ow'], 7.0, steadystate, T); }
+        'EV im': (t, dose, T=Infinity) => { return C3Curve3C(t, conversionFactor * dose, ...PKParameters['EV im'], T); },
+        'EEn im': (t, dose, T=Infinity) => { return C3Curve3C(t, conversionFactor * dose, ...PKParameters['EEn im'], T); },
+        'EC im': (t, dose, T=Infinity) => { return C3Curve3C(t, conversionFactor * dose, ...PKParameters['EC im'], T); },
+        'EUn im': (t, dose, T=Infinity) => { return C3Curve3C(t, conversionFactor * dose, ...PKParameters['EUn im'], T); },
+        'EUn casubq': (t, dose, T=Infinity) => { return C3Curve3C(t, conversionFactor * dose, ...PKParameters['EUn casubq'], T); },
+        'EB im': (t, dose, T=Infinity) => { return C3Curve3C(t, conversionFactor * dose, ...PKParameters['EB im'], T); },
+        'patch tw': (t, dose, T=Infinity) => { return C3Curve3C(t, conversionFactor * dose, ...PKParameters['patch tw'], T, 3.5); },
+        'patch ow': (t, dose, T=Infinity) => { return C3Curve3C(t, conversionFactor * dose, ...PKParameters['patch ow'], T, 7); }
     };
 }
 
@@ -101,14 +101,14 @@ export function PKFunctions(conversionFactor = 1.0) {
  */
 export function PKRandomFunctions(conversionFactor = 1.0) {
     return {
-        'EV im': (t, dose, steadystate=false, T=0.0, idx=null) => { return e2Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EV im', idx), 0.0, 0.0, steadystate, T); },
-        'EEn im': (t, dose, steadystate=false, T=0.0, idx=null) => { return e2Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EEn im', idx), 0.0, 0.0, steadystate, T); },
-        'EC im': (t, dose, steadystate=false, T=0.0, idx=null) => { return e2Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EC im', idx), 0.0, 0.0, steadystate, T); },
-        'EUn im': (t, dose, steadystate=false, T=0.0, idx=null) => { return e2Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EUn im', idx), 0.0, 0.0, steadystate, T); },
-        'EUn casubq': (t, dose, steadystate=false, T=0.0, idx=null) => { return e2Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EUn casubq', idx), 0.0, 0.0, steadystate, T); },
-        'EB im': (t, dose, steadystate=false, T=0.0, idx=null) => { return e2Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EB im', idx), 0.0, 0.0, steadystate, T); },
-        'patch tw': (t, dose, steadystate=false, T=0.0, idx=null) => { return e2Patch3C(t, conversionFactor * dose, ...randomMCMCSample('patch tw', idx), 3.5, steadystate, T); },
-        'patch ow': (t, dose, steadystate=false, T=0.0, idx=null) => { return e2Patch3C(t, conversionFactor * dose, ...randomMCMCSample('patch ow', idx), 7.0, steadystate, T); }
+        'EV im': (t, dose, T=Infinity, idx=null) => { return C3Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EV im', idx), T); },
+        'EEn im': (t, dose, T=Infinity, idx=null) => { return C3Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EEn im', idx), T); },
+        'EC im': (t, dose, T=Infinity, idx=null) => { return C3Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EC im', idx), T); },
+        'EUn im': (t, dose, T=Infinity, idx=null) => { return C3Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EUn im', idx), T); },
+        'EUn casubq': (t, dose, T=Infinity, idx=null) => { return C3Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EUn casubq', idx), T); },
+        'EB im': (t, dose, T=Infinity, idx=null) => { return C3Curve3C(t, conversionFactor * dose, ...randomMCMCSample('EB im', idx), T); },
+        'patch tw': (t, dose, T=Infinity, idx=null) => { return C3Curve3C(t, conversionFactor * dose, ...randomMCMCSample('patch tw', idx), T, 3.5); },
+        'patch ow': (t, dose, T=Infinity, idx=null) => { return C3Curve3C(t, conversionFactor * dose, ...randomMCMCSample('patch ow', idx), T, 7); }
     };
 }
 
@@ -123,96 +123,131 @@ export function PKRandomFunctions(conversionFactor = 1.0) {
  * @param {boolean} random if values need uncertainty applied
  * @param {boolean} intervals true if days are set as interval
  */
-export function e2multidose3C(t, doses = [1.0], times = [0.0], models = ['EV im'], cf = 1.0, random = false, intervals = false) {
 
-    if (intervals) {
-        // Some Chad wrote this code, I don't know who.
-        // My only contribution is the -times[0] to ignore
-        // the first interval
-        times = times.map((sum => value => sum += value)(-times[0]));
-    };
 
-    let sum = 0;
-    for (let i = 0; i < doses.length; i++) {
-        if (random === false) {
-            sum += PKFunctions(cf)[models[i]](t - times[i], doses[i]);
-        } else if (random === true) {
-            sum += PKRandomFunctions(cf)[models[i]](t - times[i], doses[i]);
-        } else if (random >= 0) {
-            sum += PKRandomFunctions(cf)[models[i]](t - times[i], doses[i], random);
-        }
+export function fillDoses(entries, random=false) {
+    return entries.map(d => fillDose(d.dose, d.time, d.model, entries.W ? entries.W : Infinity, random))
+}
+
+export function fillDose(dose, time, model, W=Infinity, random=false) {
+    
+    let params = null;
+
+    if (random === false) {
+        params = PKParameters[model];
+    } else {
+        params = randomMCMCSample(model, random);
     }
-    return sum;
+    
+    return { 
+        dose: dose, 
+        time: time, 
+        c1: params[0], 
+        k1: params[1],
+        k2: params[2],
+        k3: params[3],
+        W: W
+    };
+}
+
+
+export function C3Curve3CByLabel(dose, model, t0=0, T=Infinity, W=Infinity, random=false) {
+    let params = null
+    if (random === false) {
+        params = PKParameters[model];
+    } else {
+        params = randomMCMCSample(model, random);
+    }
+    return C3Curve3C(dose, ...params, t0, T, W);
+}
+
+export function C3Curve3C(dose, d, k1, k2, k3, t0=0, T=Infinity, W=Infinity) {
+    if (isFinite(T) && T > 0) {
+        return (t => dose * C3SteadyState3C(t - t0, T, d, k1, k2, k3, W));
+    } else {
+        return (t => dose * C3PiecewiseSingleDose3C(t - t0, d, k1, k2, k3, W));
+    };
+}
+
+export function C3multidose3C(doses=[{dose: 1.0, time: 0.0, c1: 1.0, k1: 0.1, k2: 2.0, k3: 0.5, W: Infinity}], cf=1.0) {
+    let funcs = doses.map(dose => C3Curve3C(dose.dose, dose.c1, dose.k1, dose.k2, dose.k3, dose.time, Infinity, dose.W))
+    // return doses.reduce((acc, dose) => acc + cf * C3Curve3C(t - dose.time, dose.dose, dose.c1, dose.k1, dose.k2, dose.k3, Infinity, dose.W), 0)
+    return (t => funcs.reduce((acc, f) => acc + cf * f(t), 0))
 }
 
 // Keep k1 and k2 for splatting PKParameters
-export function e2ssAverage3C(dose, T, d, _k1, _k2, k3) {
+export function C3ssAverage3C(dose, T, d, _k1, _k2, k3) {
     return dose * d / k3 / T;
 }
 
 export function randomMCMCSample(type, idx=null) {
-    if (idx === null) {
+    if (idx || idx === null) {
         idx = Math.floor(Math.random() * mcmcSamplesPK[type].length);
     }
     return mcmcSamplesPK[type][idx];
 }
 
-// parameters ds and d2 are optional initial conditions
-// Es(0) = ds and E2(0) = d2 for the second and third compartments
-export function e2Curve3C(t, dose, d, k1, k2, k3, Ds = 0.0, D2 = 0.0, steadystate = false, T = 1.0) {
+export function C3SingleDose3C(t, c1, k1, k2, k3, c2 = 0.0, c3 = 0.0) {
+    if (t < 0) {
+        return 0;
+    }
 
-    if (!steadystate) {
-        if (t < 0) {
-            return 0;
-        }
+    let ret = 0;
 
-        let ret = 0;
+    if (c3 > 0) {
+        ret += c3 * Math.exp(-k3 * t);
+    }
 
-        if (D2 > 0) {
-            ret += D2 * Math.exp(-k3 * t);
-        }
-
-        if (Ds > 0) {
-            if (k2 == k3) {
-                ret += Ds * k2 * t * Math.exp(-k2 * t);
-            } else {
-                ret += Ds * k2 / (k2 - k3) * (Math.exp(-k3 * t) - Math.exp(-k2 * t));
-            }
-        }
-
-        // When one or more rate is equal the single-dose solution
-        // is ill-defined because one or more denominators are zero.
-        // In these cases we must first take the limit the recover
-        // the correct solution.
-
-        // ...buuut meh, we could just as well simply
-        // perturb the rates by a tiny amount instead of doing
-        // this lengthy limit thing.
-
-        if (dose > 0 && d > 0) {
-            if (k1 == k2 && k2 == k3) {
-                ret += dose * d * k1 * k1 * t * t * Math.exp(-k1 * t) / 2;
-            } else if (k1 == k2 && k2 != k3) {
-                ret += dose * d * k1 * k1 * (Math.exp(-k3 * t) - Math.exp(-k1 * t) * (1 + (k1 - k3) * t)) / (k1 - k3) / (k1 - k3);
-            } else if (k1 != k2 && k1 == k3) {
-                ret += dose * d * k1 * k2 * (Math.exp(-k2 * t) - Math.exp(-k1 * t) * (1 + (k1 - k2) * t)) / (k1 - k2) / (k1 - k2);
-            } else if (k1 != k2 && k2 == k3) {
-                ret += dose * d * k1 * k2 * (Math.exp(-k1 * t) - Math.exp(-k2 * t) * (1 - (k1 - k2) * t)) / (k1 - k2) / (k1 - k2);
-            } else {
-                ret += dose * d * k1 * k2 * (Math.exp(-k1 * t) / (k1 - k2) / (k1 - k3) - Math.exp(-k2 * t) / (k1 - k2) / (k2 - k3) + Math.exp(-k3 * t) / (k1 - k3) / (k2 - k3));
-            }
-        }
-        if (isNaN(ret)) {
-            return 0;
+    if (c2 > 0) {
+        if (k2 == k3) {
+            ret += c2 * k2 * t * Math.exp(-k2 * t);
         } else {
-            return ret;
+            ret += c2 * k2 / (k2 - k3) * (Math.exp(-k3 * t) - Math.exp(-k2 * t));
         }
+    }
+
+    // When one or more rate is equal the single-dose solution
+    // is ill-defined because one or more denominators are zero.
+    // In these cases we must first take the limit the recover
+    // the correct solution.
+
+    if (c1 > 0) {
+        if (k1 == k2 && k2 == k3) {
+            ret += c1 * k1 * k1 * t * t * Math.exp(-k1 * t) / 2;
+        } else if (k1 == k2 && k2 != k3) {
+            ret += c1 * k1 * k1 * (Math.exp(-k3 * t) - Math.exp(-k1 * t) * (1 + (k1 - k3) * t)) / (k1 - k3) / (k1 - k3);
+        } else if (k1 != k2 && k1 == k3) {
+            ret += c1 * k1 * k2 * (Math.exp(-k2 * t) - Math.exp(-k1 * t) * (1 + (k1 - k2) * t)) / (k1 - k2) / (k1 - k2);
+        } else if (k1 != k2 && k2 == k3) {
+            ret += c1 * k1 * k2 * (Math.exp(-k1 * t) - Math.exp(-k2 * t) * (1 - (k1 - k2) * t)) / (k1 - k2) / (k1 - k2);
+        } else {
+            ret += c1 * k1 * k2 * (Math.exp(-k1 * t) / (k1 - k2) / (k1 - k3) - Math.exp(-k2 * t) / (k1 - k2) / (k2 - k3) + Math.exp(-k3 * t) / (k1 - k3) / (k2 - k3));
+        }
+    }
+
+    if (isNaN(ret)) {
+        return 0;
     } else {
-        return e2SteadyState3C(t, dose, T, d, k1, k2, k3);
+        return ret;
     }
 }
 
-export function esSingleDose3C(t, dose, d, k1, k2, _k3, Ds = 0.0) {
+// Single dose with wear time.
+export function C3PiecewiseSingleDose3C(t, d, k1, k2, k3, W=Infinity) {
+        if (t <= 0.0) {
+            return 0.0;
+        } else if ((0 < t) && (t <= W)) {
+            return C3SingleDose3C(t, d, k1, k2, k3);
+        } else if (t > W) {
+            let c2W = C2SingleDose3C(W, d, k1, k2, k3);
+            let c3W = C3SingleDose3C(W, d, k1, k2, k3);
+            return C3SingleDose3C(t - W, 0.0, k1, k2, k3, c2W, c3W);
+        }
+}
+
+// Value of the second compartment at time t with initial condition
+// dose * d in the first compartment and Ds in the second compartment.
+export function C2SingleDose3C(t, c3, k1, k2, _k3, c2 = 0.0) {
 
     if (t < 0) {
         return 0.0;
@@ -220,67 +255,38 @@ export function esSingleDose3C(t, dose, d, k1, k2, _k3, Ds = 0.0) {
 
     let ret = 0.0;
 
-    if (Ds > 0) {
-        ret += Ds * Math.exp(-k2 * t);
+    if (c2 > 0) {
+        ret += c2 * Math.exp(-k2 * t);
     }
 
-    if (dose > 0 && d > 0) {
+    if (c3 > 0) {
         if (k1 === k2) {
-            ret += dose * d * k1 * t * Math.exp(-k1 * t);
+            ret += c3 * k1 * t * Math.exp(-k1 * t);
         } else {
-            ret += dose * d * k1 / (k1 - k2) * (Math.exp(-k2 * t) - Math.exp(-k1 * t));
+            ret += c3 * k1 / (k1 - k2) * (Math.exp(-k2 * t) - Math.exp(-k1 * t));
         }
     }
     return ret;
 }
 
-
-export function e2SteadyState3C(t, dose, T, d, k1, k2, k3) {
-    return dose * d * k1 * k2 * (Math.exp(-k1 * (t - T * Math.floor(t / T))) / (1 - Math.exp(-k1 * T)) / (k1 - k2) / (k1 - k3) - Math.exp(-k2 * (t - T * Math.floor(t / T))) / (1 - Math.exp(-k2 * T)) / (k1 - k2) / (k2 - k3) + Math.exp(-k3 * (t - T * Math.floor(t / T))) / (1 - Math.exp(-k3 * T)) / (k1 - k3) / (k2 - k3));
-}
-
-export function e2Patch3C(t, dose, d, k1, k2, k3, W, steadystate = false, T = 0.0) {
-    if (!steadystate){
-        if (t < 0.0) {
-            return 0.0;
-        } else if ((0 <= t) && (t <= W)) {
-            return e2Curve3C(t, dose, d, k1, k2, k3);
-        } else if (t > W) {
-            let esW = esSingleDose3C(W, dose, d, k1, k2, k3);
-            let e2W = e2Curve3C(W, dose, d, k1, k2, k3);
-            return e2Curve3C(t - W, 0.0, 0.0, k1, k2, k3, esW, e2W);
-        }
+export function C3SteadyState3C(t, T, d, k1, k2, k3, W=Infinity) {
+    if (isFinite(W) && W > 0) {
+        let esW = C2SingleDose3C(W, d, k1, k2, k3);
+        let e2W = C3SingleDose3C(W, d, k1, k2, k3);
+    
+        let ret = d * k1 * k2 * (
+            Math.exp(_logsubexp(-k1 * (t - T * Math.floor(t/T)), -k1 * (t - T * Math.floor((t - W)/T)))) / (1 - Math.exp(-k1 * T)) / (k1 - k2) / (k1 - k3)
+          - Math.exp(_logsubexp(-k2 * (t - T * Math.floor(t/T)), -k2 * (t - T * Math.floor((t - W)/T)))) / (1 - Math.exp(-k2 * T)) / (k1 - k2) / (k2 - k3)
+          + Math.exp(_logsubexp(-k3 * (t - T * Math.floor(t/T)), -k3 * (t - T * Math.floor((t - W)/T)))) / (1 - Math.exp(-k3 * T)) / (k1 - k3) / (k2 - k3)
+        );
+    
+        ret += esW * k2 / (k2 - k3) * (Math.exp(-k3 * (t - W - T * Math.floor((t - W)/T))) / (1 - Math.exp(-k3 * T)) - Math.exp(-k2 * (t - W - T * Math.floor((t - W)/T))) / (1 - Math.exp(-k2 * T)));
+    
+        ret += e2W * Math.exp(-k3 * (t - W - T * Math.floor((t - W)/T))) / (1 - Math.exp(-k3 * T));
+        
+        return ret
     } else {
-        return e2SteadyStatePatch3C(t, dose, T, d, k1, k2, k3, W);
-    }
-}
-
-export function e2SteadyStatePatch3C(t, dose, T, d, k1, k2, k3, W) {
-    let esW = esSingleDose3C(W, dose, d, k1, k2, k3);
-    let e2W = e2Curve3C(W, dose, d, k1, k2, k3);
-
-    let ret = dose * d * k1 * k2 * (
-        Math.exp(_logsubexp(-k1 * (t - T * Math.floor(t/T)), -k1 * (t - T * Math.floor((t - W)/T)))) / (1 - Math.exp(-k1 * T)) / (k1 - k2) / (k1 - k3)
-      - Math.exp(_logsubexp(-k2 * (t - T * Math.floor(t/T)), -k2 * (t - T * Math.floor((t - W)/T)))) / (1 - Math.exp(-k2 * T)) / (k1 - k2) / (k2 - k3)
-      + Math.exp(_logsubexp(-k3 * (t - T * Math.floor(t/T)), -k3 * (t - T * Math.floor((t - W)/T)))) / (1 - Math.exp(-k3 * T)) / (k1 - k3) / (k2 - k3)
-    );
-
-    ret += esW * k2 / (k2 - k3) * (Math.exp(-k3 * (t - W - T * Math.floor((t - W)/T))) / (1 - Math.exp(-k3 * T)) - Math.exp(-k2 * (t - W - T * Math.floor((t - W)/T))) / (1 - Math.exp(-k2 * T)));
-
-    ret += e2W * Math.exp(-k3 * (t - W - T * Math.floor((t - W)/T))) / (1 - Math.exp(-k3 * T));
-
-    return ret;
-}
-
-function _logsubexp(x, y) {
-    if (y > x) {
-        throw new Error('Invalid input: y should be less than or equal to x');
-    }
-    else if (x === y) {
-        return -Infinity;
-    }
-    else {
-        return x + Math.log(1 - Math.exp(y - x));
+        return d * k1 * k2 * (Math.exp(-k1 * (t - T * Math.floor(t / T))) / (1 - Math.exp(-k1 * T)) / (k1 - k2) / (k1 - k3) - Math.exp(-k2 * (t - T * Math.floor(t / T))) / (1 - Math.exp(-k2 * T)) / (k1 - k2) / (k2 - k3) + Math.exp(-k3 * (t - T * Math.floor(t / T))) / (1 - Math.exp(-k3 * T)) / (k1 - k3) / (k2 - k3));
     }
 }
 
@@ -312,18 +318,45 @@ function goldenSectionSearch(f, a, b, tolerance = 1e-5, maxIterations = 100) {
     return (b + a) / 2;
 }
 
-export function getPKQuantities3C(_d, k1, k2, k3) {
+export function getPKQuantities3C(d, k1, k2, k3, W=Infinity) {
     let terminalTime = terminalEliminationTime3C(1.0, k1, k2, k3);
-    let Tmax = goldenSectionSearch(t => -e2Curve3C(t, 1.0, 1.0, k1, k2, k3), 0, terminalTime);
-    let Cmax = e2Curve3C(Tmax, 1.0, 1.0, k1, k2, k3);
+    let Tmax = goldenSectionSearch(t => -C3SingleDose3C(t, 1.0, k1, k2, k3), 0, terminalTime);
+    let Cmax = C3SingleDose3C(Tmax, 1.0, k1, k2, k3);
     let Chalf = Cmax / 2;
-    let Thalf = goldenSectionSearch(t => (e2Curve3C(t, 1.0, 1.0, k1, k2, k3) - Chalf)**2, Tmax, terminalTime);
-    let ThalfAbsorption = goldenSectionSearch(t => (e2Curve3C(t, 1.0, 1.0, k1, k2, k3) - Chalf)**2, 0, Tmax);
+    let Thalf = goldenSectionSearch(t => (C3SingleDose3C(t, 1.0, k1, k2, k3) - Chalf)**2, Tmax, terminalTime);
+    let ThalfAbsorption = goldenSectionSearch(t => (C3SingleDose3C(t, 1.0, k1, k2, k3) - Chalf)**2, 0, Tmax);
+    // let Cmax = C3Curve3C(Tmax, 1.0, 1.0, k1, k2, k3);
+    // let Chalf = Cmax / 2;
+    // let Thalf = goldenSectionSearch(t => (C3Curve3C(t, 1.0, 1.0, k1, k2, k3) - Chalf)**2, Tmax, terminalTime);
+    // let ThalfAbsorption = goldenSectionSearch(t => (C3Curve3C(t, 1.0, 1.0, k1, k2, k3) - Chalf)**2, 0, Tmax);
     let halfLife = Thalf - Tmax;
     let halfLifeAbsorption = ThalfAbsorption;
-    return { Tmax: Tmax, Cmax: d * Cmax, halfLife: halfLife, halfLifeAbsorption: halfLifeAbsorption };
+    
+    let AUC = d / k3;
+    if (isFinite(W) && W > 0) {
+        AUC -= d * k2 * Math.exp(-k1 * W) / (k1 - k2) / (k1 - k3)
+        AUC += d * k1 * Math.exp(-k2 * W) / (k1 - k2) / (k2 - k3)
+        AUC -= d * k1 * k2 / k3 * Math.exp(-k3 * W) / (k1 - k3) / (k2 - k3)
+        AUC += C2SingleDose3C(W, d, k1, k2, k3) / k3
+        AUC += C3SingleDose3C(W, d, k1, k2, k3) / k3
+    }
+    
+    return { Tmax: Tmax, Cmax: d * Cmax, halfLife: halfLife, halfLifeAbsorption: halfLifeAbsorption, AUC: AUC };
 }
 
-export function getPKQuantities(model) {
-    return getPKQuantities3C(...PKParameters[model]);
+export function getPKQuantities(model, W=Infinity) {
+    return getPKQuantities3C(...PKParameters[model], W);
+}
+
+
+function _logsubexp(x, y) {
+    if (y > x) {
+        throw new Error('Invalid input: y should be less than or equal to x');
+    }
+    else if (x === y) {
+        return -Infinity;
+    }
+    else {
+        return x + Math.log(1 - Math.exp(y - x));
+    }
 }

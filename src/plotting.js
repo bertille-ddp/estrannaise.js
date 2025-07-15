@@ -1,12 +1,15 @@
 import * as Plot from '@observablehq/plot';
 
 import {
-  e2multidose3C,
-  e2ssAverage3C,
+  C3multidose3C,
+  C3Curve3CByLabel,
+  C3ssAverage3C,
   fillCurve,
   fillMenstrualCycleCurve,
   fillTargetRange,
   availableUnits,
+  fillDoses,
+  fillDose,
   PKFunctions,
   PKParameters,
   PKRandomFunctions,
@@ -41,10 +44,12 @@ export function generatePlottingOptions({
     units = 'pg/mL',
     fudgeFactor = 1.0,
     strokeWidth = 2,
-    numberOfLinePoints = 900,
-    numberOfCloudPoints = 3500,
+    numberOfLinePoints = 1000,
+    uncertaintyCloudSize = 100,
+    // numberOfLinePoints = 900,
+    // uncertaintyCloudSize = 3500,
     pointCloudSize = 1.3,
-    pointCloudOpacity = 0.4,
+    pointCloudOpacity = 0.1,
     currentColorscheme = 'day',
     backgroundColor = '#FFFFFF',
     strongForegroundColor = '#525252',
@@ -59,7 +64,7 @@ export function generatePlottingOptions({
             fudgeFactor,
             strokeWidth,
             numberOfLinePoints,
-            numberOfCloudPoints,
+            uncertaintyCloudSize,
             pointCloudSize,
             pointCloudOpacity,
             currentColorscheme,
@@ -109,7 +114,7 @@ function findxMax(dataset, options) {
  * * `targetRangeVisible`: boolean,
  * * `units`: Object,
  * * `numberOfLinePoints`: integer,
- * * `numberOfCloudPoints`: integer,
+ * * `uncertaintyCloudSize`: integer,
  * * `pointCloudSize`: number,
  * * `pointCloudOpacity`: number,
  * * `currentColorScheme`: String
@@ -133,6 +138,7 @@ export function plotCurves(dataset, options = generatePlottingOptions(), returnS
     let xMax = Math.max(14.1, findxMax(dataset, options));
 
     let dotMarks  = [],
+        cloudMarks = [],
         lineMarks = [],
         msMarks   = [],
         ruleMarks = [],
@@ -168,10 +174,10 @@ export function plotCurves(dataset, options = generatePlottingOptions(), returnS
                 fillOpacity: 0.618,
                 stroke: options.strongForegroundColor,
                 title: p => `time: ${numberToDayHour(p.Time)}
-                             ~~e₂: ${p.E2.toFixed(precision)} ${units}
-                             ~~CI: ${p.E2p5.toFixed(precision)}-${p.E2p95.toFixed(precision)} ${units}`.replace(/(\n+)(\s*)/g, '\n').replace(/~/g, ' ')
-            }))                                                                                                 /*   JS is silly with strings, but  */
-        ];                                                                                                      /* I'm silly too so it's ok I guess */
+  e₂: ${p.E2.toFixed(precision)} ${units}
+  CI: ${p.E2p5.toFixed(precision)}-${p.E2p95.toFixed(precision)} ${units}`
+            }))
+        ];
         yMax = Math.max(yMax, conversionFactor * 414/1.25);
     }
 
@@ -198,34 +204,30 @@ export function plotCurves(dataset, options = generatePlottingOptions(), returnS
     // Multi-dose curves and uncertainty clouds
     if (dataset.customdoses.entries.length > 0) {
 
-        let doses = dataset.customdoses.entries.map(entry => entry.dose);
-        let times = dataset.customdoses.entries.map(entry => entry.time);
-        let models = dataset.customdoses.entries.map(entry => entry.model);
-
         if (dataset.customdoses.uncertaintyVisible) {
-            let customdoseUncertaintyCloud = [];
+            for (let i = 0; i < options.uncertaintyCloudSize; i++) {
+                let randomDoses = fillDoses(dataset.customdoses.entries, true);
+                let cloudCurve = fillCurve(C3multidose3C(randomDoses, options.fudgeFactor * conversionFactor), xMin, xMax, options.numberOfLinePoints);
 
-            for (let i = 0; i < options.numberOfCloudPoints; i++) {
-                let randx = Math.random() * (xMax - xMin) + xMin;
-                let y = e2multidose3C(randx, doses, times, models, options.fudgeFactor * conversionFactor, true, dataset.customdoses.daysAsIntervals);
-                customdoseUncertaintyCloud.push({ Time: randx, E2: y });
+                cloudMarks.push(Plot.line(cloudCurve, {
+                    x: 'Time',
+                    y: 'E2',
+                    stroke: dataset.customdoses.color ? dataset.customdoses.color : wongPalette(4),
+                    strokeWidth: 1,
+                    strokeOpacity: options.pointCloudOpacity
+                }));
+                
+                yMax = Math.max(yMax, ...cloudCurve.map(p => p.E2));
             }
 
-            dotMarks.push(Plot.dot(customdoseUncertaintyCloud, {
-                x: 'Time',
-                y: 'E2',
-                r: options.pointCloudSize,
-                fill: dataset.customdoses.color ? dataset.customdoses.color : wongPalette(4),
-                fillOpacity: options.pointCloudOpacity
-            }));
         }
 
         // Always compute the curve to set the y-axis limit
-        let customdoseCurve = fillCurve(t => e2multidose3C(t, doses, times, models, options.fudgeFactor * conversionFactor, false, dataset.customdoses.daysAsIntervals), xMin, xMax, options.numberOfLinePoints);
+        let customDoses = fillDoses(dataset.customdoses.entries)
+        let customdoseCurve = fillCurve(C3multidose3C(customDoses, options.fudgeFactor * conversionFactor), xMin, xMax, options.numberOfLinePoints);
         yMax = Math.max(yMax, ...customdoseCurve.map(p => p.E2));
 
         if (dataset.customdoses.curveVisible) {
-            customdoseCurve = customdoseCurve.map(p => ({ Time: p.Time, E2: p.E2 }));
 
             lineMarks.push(Plot.line(customdoseCurve, {
                 x: 'Time',
@@ -241,8 +243,8 @@ export function plotCurves(dataset, options = generatePlottingOptions(), returnS
                 fillOpacity: 0.6,
                 stroke: options.strongForegroundColor,
                 title: p => `time: ${numberToDayHour(p.Time)}
-                             ~~e₂: ${p.E2.toFixed(precision)} ${units}`.replace(/(\n+)(\s*)/g, (_, p, __) => p).replace(/~/g, ' ')
-            })));                                                                    /* lol. */
+  e₂: ${p.E2.toFixed(precision)} ${units}`
+            })));
         }
 
     }
@@ -250,26 +252,42 @@ export function plotCurves(dataset, options = generatePlottingOptions(), returnS
     // Steady-state curves and uncertainty clouds
     dataset.steadystates.entries.forEach((entry, idx) => {
         if (entry.uncertaintyVisible) {
-            let steadyStateUncertaintyCloud = [];
+            for (let i = 0; i < options.uncertaintyCloudSize; i++) {
+                
+                let cloudCurve = fillCurve(C3Curve3CByLabel(options.fudgeFactor * conversionFactor * entry.dose, entry.model, 0, entry.time, Infinity, true), xMin, xMax, options.numberOfLinePoints / 2);
+                // let cloudCurve = fillCurve(t => PKRandomFunctions(options.fudgeFactor * conversionFactor)[entry.model](t, entry.dose, true, entry.time, i), xMin, xMax, options.numberOfLinePoints / 2);
+            //     cloudCurve = cloudCurve.map(p => ({ Time: p.Time, E2: p.E2 }));
 
-            for (let i = 0; i < options.numberOfCloudPoints; i++) {
-                let randx = Math.random() * (xMax - xMin) + xMin;
-                let y = PKRandomFunctions(options.fudgeFactor * conversionFactor)[entry.model](randx, entry.dose, true, entry.time)
-                steadyStateUncertaintyCloud.push({
-                    Time: randx,
-                    E2: y
-                });
+                cloudMarks.push(Plot.line(cloudCurve, {
+                    x: 'Time',
+                    y: 'E2',
+                    stroke: entry.color ? entry.color : wongPalette(5 + idx),
+                    strokeWidth: 1,
+                    strokeOpacity: 0.1
+                }));
+                
+                // yMax = Math.max(yMax, ...customdoseCurve.map(p => p.E2));
             }
-            dotMarks.push(Plot.dot(steadyStateUncertaintyCloud, {
-                x: 'Time',
-                y: 'E2',
-                r: options.pointCloudSize,
-                fill: entry.color ? entry.color : wongPalette(5 + idx),
-                fillOpacity: options.pointCloudOpacity
-            }));
+            
+            // let steadyStateUncertaintyCloud = [];
+            // for (let i = 0; i < options.uncertaintyCloudSize; i++) {
+            //     let randx = Math.random() * (xMax - xMin) + xMin;
+            //     let y = PKRandomFunctions(options.fudgeFactor * conversionFactor)[entry.model](randx, entry.dose, true, entry.time)
+            //     steadyStateUncertaintyCloud.push({
+            //         Time: randx,
+            //         E2: y
+            //     });
+            // }
+            // dotMarks.push(Plot.dot(steadyStateUncertaintyCloud, {
+            //     x: 'Time',
+            //     y: 'E2',
+            //     r: options.pointCloudSize,
+            //     fill: entry.color ? entry.color : wongPalette(5 + idx),
+            //     fillOpacity: options.pointCloudOpacity
+            // }));
         }
 
-        let steadyStateCurve = fillCurve(t => PKFunctions(options.fudgeFactor * conversionFactor)[entry.model](t, entry.dose, true, entry.time), xMin, xMax, options.numberOfLinePoints);
+        let steadyStateCurve = fillCurve(C3Curve3CByLabel(options.fudgeFactor * conversionFactor * entry.dose, entry.model, 0, entry.time), xMin, xMax, options.numberOfLinePoints);
         yMax = Math.max(yMax, ...steadyStateCurve.map(p => p.E2));
 
         if (entry.curveVisible) {
@@ -285,14 +303,16 @@ export function plotCurves(dataset, options = generatePlottingOptions(), returnS
                 stroke: entry.color ? entry.color : wongPalette(5 + idx),
                 strokeWidth: options.strokeWidth
             }));
+
             tipMarks.unshift(Plot.tip(steadyStateCurve, Plot.pointerX({
-                x: 'Time', y: 'E2',        /* lmao even */
-                title: p => `~~~time: ${numberToDayHour(p.Time)}
-                             ~~~~~e₂: ${p.E2.toFixed(precision)} ${units}
-                             average: ${entry.model.includes('patch') ? 'unavailable' : e2ssAverage3C(options.fudgeFactor * conversionFactor * entry.dose, entry.time, ...PKParameters[entry.model]).toFixed(precision)} ${entry.model.includes("patch") ? '' : units}
-                             ~trough: ${PKFunctions(options.fudgeFactor * conversionFactor)[entry.model](0.0, entry.dose, true, entry.time).toFixed(precision)} ${units}`.replace(/(\n+)(\s*)/g, (_, p, __) => p).replace(/~/g, ' '),
+                x: 'Time', 
+                y: 'E2',
+                title: p => `    time: ${numberToDayHour(p.Time)}
+      e₂: ${p.E2.toFixed(precision)} ${units}
+ average: ${entry.model.includes('patch') ? 'unavailable' : C3ssAverage3C(options.fudgeFactor * conversionFactor * entry.dose, entry.time, ...PKParameters[entry.model]).toFixed(precision)} ${entry.model.includes("patch") ? '' : units}
+  trough: ${(options.fudgeFactor * conversionFactor * C3Curve3CByLabel(entry.dose, entry.model, 0, entry.time)(0)).toFixed(precision)} ${units}`,
                 fill: options.backgroundColor,
-                fillOpacity: 0.618,                                                                                               /* i mean just look at it */
+                fillOpacity: 0.618,
                 stroke: options.strongForegroundColor
             })));
         }
@@ -302,6 +322,7 @@ export function plotCurves(dataset, options = generatePlottingOptions(), returnS
 
     // Vertical and horizontal lines for the y and x axes
     ruleMarks.push(Plot.ruleX([xMin]), Plot.ruleY([0]));
+
 
     let e2curve = Plot.plot({
         width: options.numberOfLinePoints,
@@ -315,7 +336,8 @@ export function plotCurves(dataset, options = generatePlottingOptions(), returnS
         marks: [].concat(gridMarks)
          .concat(targetMarks)
          .concat(msMarks)
-         .concat(dotMarks)
+        //  .concat(dotMarks)
+         .concat(cloudMarks)
          .concat(lineMarks)
          .concat(tipMarks)
          .concat(ruleMarks)

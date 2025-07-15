@@ -1294,9 +1294,9 @@ export function getCurrentPlottingOptions() {
     let fudgeFactor = document.getElementById('fudge-factor').value;
 
     let numberOfLinePoints = 1000;
-    let numberOfCloudPoints = 3500;
+    let uncertaintyCloudSize = 70;
     let pointCloudSize = 1.3;
-    let pointCloudOpacity = 0.4;
+    let pointCloudOpacity = 0.1;
     let fontSize = "0.9rem";
     let strokeWidth = 2;
     let aspectRatio = 0.43;
@@ -1313,7 +1313,7 @@ export function getCurrentPlottingOptions() {
         /* And let's ease off a bit on the
            computational burden when on mobile.
            It was a bit sluggish on my Pixel 5 */
-        numberOfCloudPoints = 900;
+        uncertaintyCloudSize = 900;
     }
 
     return generatePlottingOptions({
@@ -1323,7 +1323,7 @@ export function getCurrentPlottingOptions() {
         fudgeFactor: fudgeFactor,
         strokeWidth: strokeWidth,
         numberOfLinePoints: numberOfLinePoints,
-        numberOfCloudPoints: numberOfCloudPoints,
+        uncertaintyCloudSize: uncertaintyCloudSize,
         pointCloudSize: pointCloudSize,
         pointCloudOpacity: pointCloudOpacity,
         currentColorscheme: global_currentColorScheme,
